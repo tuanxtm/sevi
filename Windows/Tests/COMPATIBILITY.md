@@ -21,6 +21,16 @@ default. Optional positional paths select explicit TSV fixtures. A test input
 insertion failure aborts the runner with an error, rather than continuing with
 an incomplete test sequence. The controls must remain foreground during testing.
 
+### Input latency
+
+Add `--latency` to either command to measure cases ending in a literal Space.
+The timer starts at injection of that key and stops when the control first
+contains the expected text. The runner checks the final text again after
+settling. It reports successful sample counts, median and p95 milliseconds
+separately for appending a space and rewriting text. Check failures and
+missing samples alongside percentiles. The observation window is 200 ms.
+This measures control text updates and excludes display painting.
+
 ## Application checks (require native Windows)
 
 Use a disposable document/field/session. Type `tieengs vieetj ` (expect `tiếng

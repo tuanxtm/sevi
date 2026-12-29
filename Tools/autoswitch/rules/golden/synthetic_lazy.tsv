@@ -62,7 +62,7 @@ phòng cho 4 người thì ai ở phòng nào?	phòng cho 4 người thì ai ở
 Mình và Minh cùng phòng, Huy và Linh cùng phòng khác	Mình và Minh cùng phòng, Huy và Linh cùng phòng khác
 Oke, mình thanh toán bao nhiêu cho phòng mình?	Oke, mình thanh toán bao nhiêu cho phòng mình?
 Tổng 450k nhân 3 đêm là 1.35 triệu, chia đôi là 675k/người	Tổng 450k nhân 3 đêm là 1.35 triệu, chia đôi là 675k/người
-Phòng có ải-con không? Mình không sống nổi không lạnh	Phòng có air-con không? Mình không sống nổi không lạnh
+Phòng có air-con không? Mình không sống nổi không lạnh	Phòng có air-con không? Mình không sống nổi không lạnh
 Vậy thì booking xong rồi hay sao? Hay còn cần xác nhận gì	Vậy thì booking xong rồi hay sao? Hay còn cần xác nhận gì
 Already paid full, mình dùng credit card online	Already paid full, mình dùng credit card online
 Sorry, mình bảo nhưng mấy bạn không on, nên mình cứ book luoon	Sorry, mình bảo nhưng mấy bạn không on, nên mình cứ book luôn
@@ -274,7 +274,7 @@ Chắc có trùng lắm, có thể filter active customers thooi	Chắc có trù
 Ừ, mình filter WHERE status   'active' xong rooif	Ừ, mình filter WHERE status   'active' xong rồi
 Thế dashboard hiển thị đúng chưa?	Thế dashboard hiển thị đúng chưa?
 Bạn cần convert sang datetime format trước khi join	Bạn cần convert sang datetime format trước khi join
-CÁT(timestamp column AS DATETIME) hoặc thử TO DATE() function	CAST(timestamp column AS DATETIME) hoặc thử TO DATE() function
+CAST(timestamp column AS DATETIME) hoặc thử TO DATE() function	CAST(timestamp column AS DATETIME) hoặc thử TO DATE() function
 Mình dùng database gì để biết dùng function nào hợp lý	Mình dùng database gì để biết dùng function nào hợp lý
 Bạn dùng PostgreSQL hay MySQL?	Bạn dùng PostgreSQL hay MySQL?
 Good job! Bạn commit code chưa?	Good job! Bạn commit code chưa?
@@ -284,7 +284,7 @@ cảm ơn anh đã feedback, em sẽ update trong 2 tiếng nữa	cảm ơn anh 
 được, em sẽ đổi sang tone màu nào ạ	được, em sẽ đổi sang tone màu nào ạ
 mấy cái bug ở dashboard, em đang fix đó	mấy cái bug ở dashboard, em đang fix đó
 Let me know if there's anything else you need from my end	Let me know if there's anything else you need from my end
-cái UI/Ũ phần checkout, anh có muốn tối ưu hoá không	cái UI/UX phần checkout, anh có muốn tối ưu hoá không
+cái UI/UX phần checkout, anh có muốn tối ưu hoá không	cái UI/UX phần checkout, anh có muốn tối ưu hoá không
 em check file assets mà anh gửi, chất lượng tốt lắm	em check file assets mà anh gửi, chất lượng tốt lắm
 uhh đợi anh tí, em đang optimize image kia	uhh đợi anh tí, em đang optimize image kia
 chốt được backend integration rồi, có thể merge được rồi	chốt được backend integration rồi, có thể merge được rồi
@@ -816,7 +816,7 @@ Ai review hết chưa? Mình cần feedback trước khi submit lên App Store	A
 Check the staging environment, payment integration might have some isues	Check the staging environment, payment integration might have some issues
 Vừa nhận feedback từ QA, có 3 bugs cần fix trước khi submit	Vừa nhận feedback từ QA, có 3 bugs cần fix trước khi submit
 Em chưa update TestFlight app, cái build cũ đó không có fixes của hôm qua	Em chưa update TestFlight app, cái build cũ đó không có fixes của hôm qua
-Thể's an issue with the login flow on iOS 15, need to investigate	There's an issue with the login flow on iOS 15, need to investigate
+There's an issue with the login flow on iOS 15, need to investigate	There's an issue with the login flow on iOS 15, need to investigate
 Mình vừa build lại version mới, lần này fix hết bugs từ trước	Mình vừa build lại version mới, lần này fix hết bugs từ trước
 Can anyone test the video upload feature? Found a bug that needs verification	Can anyone test the video upload feature? Found a bug that needs verification
 Bản test trên TestFlight nó không hiện notification, sao vậy	Bản test trên TestFlight nó không hiện notification, sao vậy
@@ -1012,7 +1012,7 @@ Hootel ở Đà Nẵng rất sạch sẽ, nhân viên friendly, chỉ tốc đ�
 Tubing ở Vang Vieng chill lắm, nước mát, vibe tuyệt vời, bạn bè rất vui.	Tubing ở Vang Vieng chill lắm, nước mát, vibe tuyệt vời, bạn bè rất vui.
 Đi bộ quanh phố cổ Hội An buổi tối, ánh đèn lồng rất romantic, perfect cho couple.	Đi bộ quanh phố cổ Hội An buổi tối, ánh đèn lồng rất romantic, perfect cho couple.
 The street food scene in Ho Chi Minh City is incredible, every corner has something delicious to try.	The street food scene in Ho Chi Minh City is incredible, every corner has something delicious to try.
-Trekking ở Fansipan mệt lắm, nhưng khi lên đỉnh thì tất car worth it, views cực kỳ đẹp.	Trekking ở Fansipan mệt lắm, nhưng khi lên đỉnh thì tất cả worth it, views cực kỳ đẹp.
+Trekking ở Fansipan mệt lắm, nhưng khi lên đỉnh thì tất cả worth it, views cực kỳ đẹp.	Trekking ở Fansipan mệt lắm, nhưng khi lên đỉnh thì tất cả worth it, views cực kỳ đẹp.
 Night market ở Hồ Chí Minh rất lively, mua đồ lưu niệm giá oke, vui lắm.	Night market ở Hồ Chí Minh rất lively, mua đồ lưu niệm giá oke, vui lắm.
 This Vietnamese coffee is so strong it literally woke me up for three days straight, not exaggerating.	This Vietnamese coffee is so strong it literally woke me up for three days straight, not exaggerating.
 Dạo chơi mekong delta, thuyền chạy qua nhiều làng, bình yên quá, escape khỏi thành phố dễ.	Dạo chơi mekong delta, thuyền chạy qua nhiều làng, bình yên quá, escape khỏi thành phố dễ.
@@ -1230,7 +1230,7 @@ Mình thích anh ấy nhưng sợ rejection nên cứ im lặng như tờ	Mình 
 He's got commitment issues I think, we've been on and off for like a year now	He's got commitment issues I think, we've been on and off for like a year now
 I'm lowkey obsessed with this girl from my gym class, need advice asap	I'm lowkey obsessed with this girl from my gym class, need advice asap
 Em ấy check last seen của mình mỗi ngày, mình định gì nào	Em ấy check last seen của mình mỗi ngày, mình định gì nào
-Anh ấy nói thể's no rush to make things official, mình nên tin sao	Anh ấy nói there's no rush to make things official, mình nên tin sao
+Anh ấy nói there's no rush to make things official, mình nên tin sao	Anh ấy nói there's no rush to make things official, mình nên tin sao
 Long distance relationship không phải chuyện dễ dàng, phải có sự tin tưởng lắm	Long distance relationship không phải chuyện dễ dàng, phải có sự tin tưởng lắm
 Bạn nên cẩn thận với mấy thằng chỉ muốn hook up, họ hay nói những lời nghe hay lắm	Bạn nên cẩn thận với mấy thằng chỉ muốn hook up, họ hay nói những lời nghe hay lắm
 Mình vừa ghosted một trai vì không thích nên cảm thấy hơi tội lỗi	Mình vừa ghosted một trai vì không thích nên cảm thấy hơi tội lỗi
@@ -2591,12 +2591,12 @@ Mình suggest booking direct với hotel, cheaper than Booking.com hay Expedia, 
 Phòng hotel đơn giản nhưng sạch sẽ, nhân viên lễ tân tận tình, có thể cải thiện phần âm thanh.	Phòng hotel đơn giản nhưng sạch sẽ, nhân viên lễ tân tận tình, có thể cải thiện phần âm thanh.
 Hotel gần sân bay hơi ồn ào nhưng tiện cho business traveler, có shuttle service, front desk 24/7.	Hotel gần sân bay hơi ồn ào nhưng tiện cho business traveler, có shuttle service, front desk 24/7.
 The entire property felt run-down, paint peeling off walls, carpet stained, definitely not worth the price tag.	The entire property felt run-down, paint peeling off walls, carpet stained, definitely not worth the price tag.
-Booking.com rating cao nhưng khi vào phòng thì hơi khác, nước nóng không đủ, ải-con cũ.	Booking.com rating cao nhưng khi vào phòng thì hơi khác, nước nóng không đủ, air-con cũ.
+Booking.com rating cao nhưng khi vào phòng thì hơi khác, nước nóng không đủ, air-con cũ.	Booking.com rating cao nhưng khi vào phòng thì hơi khác, nước nóng không đủ, air-con cũ.
 Phòng hotel hơi compact nhưng layout được thiết kế khéo, toilet hiện đại, amenities đầy đủ, good value.	Phòng hotel hơi compact nhưng layout được thiết kế khéo, toilet hiện đại, amenities đầy đủ, good value.
 This place has the friendliest staff I've ever encountered, they went above and beyond to help us.	This place has the friendliest staff I've ever encountered, they went above and beyond to help us.
 Khách sạn boutique ở phố cổ, charm lắm, nhưng phòng quá nhỏ, cầu thang hẹp, không thích lắm.	Khách sạn boutique ở phố cổ, charm lắm, nhưng phòng quá nhỏ, cầu thang hẹp, không thích lắm.
 Airbnb last minute booking, host very accommodating, allowed check-in early, appreciated that flexibility a lot.	Airbnb last minute booking, host very accommodating, allowed check-in early, appreciated that flexibility a lot.
-iPhone 15 Pro Mã quá đắt nhưng camera zoom 5x thật là tuyệt vời, chụp ảnh ban đêm mịn lắm.	iPhone 15 Pro Max quá đắt nhưng camera zoom 5x thật là tuyệt vời, chụp ảnh ban đêm mịn lắm.
+iPhone 15 Pro Max quá đắt nhưng camera zoom 5x thật là tuyệt vời, chụp ảnh ban đêm mịn lắm.	iPhone 15 Pro Max quá đắt nhưng camera zoom 5x thật là tuyệt vời, chụp ảnh ban đêm mịn lắm.
 Điện thoại Samsung Galaxy A54 giá rẻ mà màn hình AMOLED đẹp, chơi game mượt mà không lag.	Điện thoại Samsung Galaxy A54 giá rẻ mà màn hình AMOLED đẹp, chơi game mượt mà không lag.
 This Samsung TV has great picture quality, but it's a bit expensive for the features offered honestly.	This Samsung TV has great picture quality, but it's a bit expensive for the features offered honestly.
 Redmi Note 13 battery life tốt lắm, dùng cả ngày không cần sạc, giá cũng khá hợp lý.	Redmi Note 13 battery life tốt lắm, dùng cả ngày không cần sạc, giá cũng khá hợp lý.
@@ -3042,7 +3042,7 @@ Mình đang làm Fiverr nhưng earnings thực sự không cao, chỉ được v
 Upwork tốt hơn Fiverr theo mình, vì clients ở đó serious hơn và giá cũng cao hơn tí.	Upwork tốt hơn Fiverr theo mình, vì clients ở đó serious hơn và giá cũng cao hơn tí.
 Mình làm design đã 3 năm, kinh nghiệm nhiều nhưng vẫn phải xin việc từ mấy clients nhỏ.	Mình làm design đã 3 năm, kinh nghiệm nhiều nhưng vẫn phải xin việc từ mấy clients nhỏ.
 Just use Behance or Dribbble to showcase your work, it really helps attract clients.	Just use Behance or Dribbble to showcase your work, it really helps attract clients.
-Thiết kế UI/Ũ kiếm tiền nhiều hơn graphic design, nhưng cần phải learn thêm kỹ năng lắm.	Thiết kế UI/UX kiếm tiền nhiều hơn graphic design, nhưng cần phải learn thêm kỹ năng lắm.
+Thiết kế UI/UX kiếm tiền nhiều hơn graphic design, nhưng cần phải learn thêm kỹ năng lắm.	Thiết kế UI/UX kiếm tiền nhiều hơn graphic design, nhưng cần phải learn thêm kỹ năng lắm.
 Tôi mua khoá học Udemy về design, cost me khoảng 300k nhưng rất worth it.	Tôi mua khoá học Udemy về design, cost me khoảng 300k nhưng rất worth it.
 Lương contract ở design agency bao nhiêu bạn, mình đang cân nhắc giữa freelance hay full-time.	Lương contract ở design agency bao nhiêu bạn, mình đang cân nhắc giữa freelance hay full-time.
 Freelance flexible hơn but income không stable, full-time thì ngược lại, tuỳ lifestyle của bạn.	Freelance flexible hơn but income không stable, full-time thì ngược lại, tuỳ lifestyle của bạn.
@@ -4135,7 +4135,7 @@ Ghi lại số điện thoại của cư dân trong toà nhà để liên hệ k
 Nên tham dự cuộc họp cư dân tuần sau để bàn về việc sửa chữa mái nhà.	Nên tham dự cuộc họp cư dân tuần sau để bàn về việc sửa chữa mái nhà.
 Kiểm tra lại hoá đơn tiền điện để chắc chắn rằng không bị tính nhầm.	Kiểm tra lại hoá đơn tiền điện để chắc chắn rằng không bị tính nhầm.
 Cần thay đổi khoá cửa vì chìa khoá cũ đã mất rồi.	Cần thay đổi khoá cửa vì chìa khoá cũ đã mất rồi.
-Yêu cầu ban quản lý sửa chữa lại beeps gas ở nhà chung để an toàn cho cộng đồng.	Yêu cầu ban quản lý sửa chữa lại bếp gas ở nhà chung để an toàn cho cộng đồng.
+Yêu cầu ban quản lý sửa chữa lại bếp gas ở nhà chung để an toàn cho cộng đồng.	Yêu cầu ban quản lý sửa chữa lại bếp gas ở nhà chung để an toàn cho cộng đồng.
 Ghi chú rằng phí quản lý toà nhà tăng thêm mười phần trăm từ tháng sau.	Ghi chú rằng phí quản lý toà nhà tăng thêm mười phần trăm từ tháng sau.
 Nên yêu cầu tăng cường vệ sinh sảnh chung vì gần đây thấy khá bẩn.	Nên yêu cầu tăng cường vệ sinh sảnh chung vì gần đây thấy khá bẩn.
 Gọi điện cho bảo vệ để báo cáo một chiếc xe máy đỗ trái phép ở khu vực cấm.	Gọi điện cho bảo vệ để báo cáo một chiếc xe máy đỗ trái phép ở khu vực cấm.

@@ -374,6 +374,8 @@ impl App {
             if self.snapshot.capabilities.teencode {
                 self.boolean(left, Setting::Teencode, "Recognize teencode");
             }
+            self.boolean(left, Setting::LearnFromUndo, "Learn from undo this session")
+                .on_hover_text("Undo the same automatic switch twice within 30 minutes to keep that spelling in this app or site. Turn off to clear learned preferences.");
 
             let right = &mut columns[1];
             Self::heading(right, "AUTOMATIC SWITCHING", p);
@@ -1160,6 +1162,7 @@ mod tests {
                             "section alignment at {scale}"
                         );
                         assert!(at("AUTOMATIC SWITCHING").y < at("SYSTEM").y);
+                        assert!(at("Learn from undo this session").y < at("EMOJI").y);
                         assert!(at("SYSTEM").y < at("ACTIVE INPUT").y);
                         assert!(at("VIETNAMESE").y > at("ACTIVE INPUT").y);
                         assert_eq!(at("VIETNAMESE").y, at("ENGLISH").y);

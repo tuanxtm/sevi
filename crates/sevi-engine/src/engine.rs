@@ -67,8 +67,8 @@ pub struct Engine {
     pub last_side: i32,
     #[cfg(feature = "simulation")]
     pub(crate) track_word_side: bool,
-    #[cfg(feature = "simulation")]
     lookback_pair_guard: bool,
+    learning: Option<Box<crate::learning::Learning>>,
     pub(crate) word: [u32; MAX_BUFF],
     pub(crate) index: usize,
     states: [u32; MAX_BUFF],
@@ -114,6 +114,31 @@ impl Engine {
     #[cfg(feature = "simulation")]
     pub fn set_lookback_pair_guard(&mut self, enabled: bool) {
         self.lookback_pair_guard = enabled;
+    }
+    pub fn configure_learning(&mut self, enabled: bool, app: &str, site: &str) {
+        if enabled {
+            self.learning
+                .get_or_insert_with(Default::default)
+                .set_context(app, site);
+        } else {
+            self.learning = None;
+        }
+    }
+    pub fn record_switch_undo(&mut self, original: Language, english_keys: &[u32]) {
+        let keys = match original {
+            Language::English => english_keys,
+            Language::Vietnamese => &self.restored_keys,
+        };
+        if let Some(memory) = &mut self.learning
+            && !keys.is_empty()
+        {
+            memory.reject(original, self.config.telex_style, keys);
+        }
+    }
+    fn prefers_original(&self, language: Language, keys: &[u32]) -> bool {
+        self.learning
+            .as_ref()
+            .is_some_and(|memory| memory.prefers_original(language, self.config.telex_style, keys))
     }
     pub fn load_bigrams(&mut self, path: Option<&std::path::Path>, weight: f32, min: i32) {
         self.bigram_weight = weight;
@@ -162,8 +187,8 @@ impl Engine {
             last_side: -1,
             #[cfg(feature = "simulation")]
             track_word_side: false,
-            #[cfg(feature = "simulation")]
-            lookback_pair_guard: false,
+            lookback_pair_guard: true,
+            learning: None,
             word: [0; MAX_BUFF],
             index: 0,
             states: [0; MAX_BUFF],
@@ -1474,7 +1499,6 @@ impl Engine {
         let en = i64::from(self.pair_count(&format!("{raw}\t{raw}")));
         vi > 0 && vi + en >= i64::from(self.bigram_min) && vi >= 10 * en
     }
-    #[cfg(feature = "simulation")]
     fn pair_guard_prefers_shown(
         &self,
         anchor: Option<&str>,
@@ -1578,13 +1602,24 @@ impl Engine {
         }
         // D69: keep the reading of the adjacent word when the same keys repeat.
         let keys = &self.states[..self.state_index];
-        if same_keys(keys, &self.repeat_keys)
+        if self.prefers_original(Language::Vietnamese, keys)
+            || same_keys(keys, &self.repeat_keys)
             || self
                 .previous
                 .first()
                 .is_some_and(|p| p.vn != MISSING && same_keys(keys, &p.raw))
         {
             return false;
+        }
+        // A count disambiguates table rows from the Telex spelling of rớ.
+        if keys == [KEY_R, KEY_O, KEY_W, KEY_S]
+            && let [.., count, gap] = self.typing.as_slice()
+            && gap.as_slice() == [KEY_SPACE]
+            && !count.is_empty()
+            && count.iter().all(|&key| is_number(key))
+        {
+            *literal_only = true;
+            return true;
         }
         let normalized = self.word_key();
         if !self.drops.is_empty()
@@ -1751,6 +1786,29 @@ impl Engine {
         }
         true
     }
+    // Attached punctuation resolves these ambiguities for the current word only.
+    fn attached_english(&self, key: u32, caps: u8) -> bool {
+        if !self.config.auto_switch
+            || !self.word_start_ok
+            || !self.fits()
+            || self.index == 0
+            || self.state_index < self.index
+            || !self.drops.is_empty()
+            || !(2..=6).contains(&self.state_index)
+        {
+            return false;
+        }
+        let keys = &self.states[..self.state_index];
+        let marker = match (key, caps == 1) {
+            (KEY_MINUS, false) => matches!(raw_word(keys).as_deref(), Some("air" | "low")),
+            (KEY_QUOTE, false) => raw_word(keys).as_deref() == Some("there"),
+            (KEY_9, true) => {
+                keys.iter().all(|k| k & CAPS_MASK != 0) && raw_word(keys).as_deref() == Some("cast")
+            }
+            _ => false,
+        };
+        marker && !self.prefers_original(Language::Vietnamese, keys)
+    }
     fn hyphen_restore(&self) -> bool {
         if !self.config.auto_switch
             || !self.word_start_ok
@@ -1762,7 +1820,9 @@ impl Engine {
         let Some((w, true)) = self.word_key() else {
             return false;
         };
-        if letter(self.states[0]) != Some(b'w') {
+        if letter(self.states[0]) != Some(b'w')
+            || self.prefers_original(Language::Vietnamese, &self.states[..self.state_index])
+        {
             return false;
         }
         let v = self.vietnamese_score(&w);
@@ -1829,10 +1889,10 @@ impl Engine {
             && !acronym
             && back < self.previous.len()
             && self.previous[back].lookback_ok
+            && !self.prefers_original(Language::Vietnamese, &self.previous[back].raw)
             && n + self.previous[back].raw.len() + 1 < MAX_BUFF
             && delete + self.previous[back].shown.len() + 1 < MAX_BUFF
         {
-            #[cfg(feature = "simulation")]
             if self.lookback_pair_guard
                 && !self.previous[back].same
                 && let Some(shown) = shown_word(&self.previous[back].shown)
@@ -1891,7 +1951,10 @@ impl Engine {
     }
     pub fn check_english_word(&mut self, keys: &[u32], previous: &[Vec<u32>]) -> bool {
         let count = keys.len();
-        if !self.config.auto_switch || !(2..MAX_BUFF - 1).contains(&count) {
+        if !self.config.auto_switch
+            || !(2..MAX_BUFF - 1).contains(&count)
+            || self.prefers_original(Language::English, keys)
+        {
             return false;
         }
         let Some(raw) = raw_word(keys) else {
@@ -1975,7 +2038,7 @@ impl Engine {
         for (back, pk) in previous.iter().take(AS_LOOKBACK_WORDS).enumerate() {
             let pc = pk.len();
             let Some(p) = raw_word(pk) else { break };
-            if pc < 2 || !few_capitals(pk) {
+            if pc < 2 || !few_capitals(pk) || self.prefers_original(Language::English, pk) {
                 break;
             }
             let pen = self.english_score(&p);
@@ -1996,7 +2059,6 @@ impl Engine {
             {
                 break;
             }
-            #[cfg(feature = "simulation")]
             if self.lookback_pair_guard
                 && changed
                 && let Some(replacement) = shown_word(&text)
@@ -2144,7 +2206,9 @@ impl Engine {
         {
             if key == KEY_LEFT && self.nav_offset == 0 && (self.index > 0 || self.space_count > 0) {
                 self.nav = None;
+                let learning = self.learning.take();
                 self.nav = Some(Box::new(self.clone()));
+                self.learning = learning;
                 self.previous.clear();
                 self.repeat_keys.clear();
                 self.typing.clear();
@@ -2208,9 +2272,22 @@ impl Engine {
             self.hook.new_chars = 0;
             self.hook.ext_code = 1;
             self.apostrophe = key == KEY_QUOTE && caps != 1;
-            let switch = (self.switch_break(event, key, caps, control)
-                && self.space_count == 0
-                && self.should_restore_english(&mut literal_only))
+            let attached = event == Event::Keyboard && !control && self.space_count == 0;
+            let acronym_slash = attached
+                && key == KEY_SLASH
+                && caps != 1
+                && self.config.auto_switch
+                && self.word_start_ok
+                && self.fits()
+                && (2..=6).contains(&self.state_index)
+                && self.states[..self.state_index]
+                    .iter()
+                    .all(|&k| k & CAPS_MASK != 0 && letter(k).is_some());
+            literal_only = attached && self.attached_english(key, caps);
+            let switch = literal_only
+                || (self.switch_break(event, key, caps, control)
+                    && self.space_count == 0
+                    && self.should_restore_english(&mut literal_only))
                 || (key == KEY_MINUS
                     && caps != 1
                     && !control
@@ -2250,7 +2327,8 @@ impl Engine {
             self.previous.clear();
             self.repeat_keys.clear();
             self.after_digit = is_number(key) && caps != 1;
-            self.word_start_ok = event == Event::Mouse
+            self.word_start_ok = acronym_slash
+                || event == Event::Mouse
                 || control
                 || [KEY_ENTER, KEY_RETURN, KEY_TAB, KEY_LEFT_BRACKET, KEY_QUOTE].contains(&key)
                 || (key == KEY_9 && caps == 1);

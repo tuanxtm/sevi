@@ -51,6 +51,64 @@ fn key_with_flags(
         }
     }
 }
+fn type_trial(session: &mut DesktopSession, language: Language, input: &str) -> String {
+    session.reset_typing();
+    session.engine.config.language = language;
+    let mut text = Vec::new();
+    let mut now = 1.0;
+    for c in input.chars() {
+        let (code, shift) = sevi_test_tools::key_for(c).unwrap();
+        key(session, &mut text, code, shift, c, &mut now);
+    }
+    text.into_iter().collect()
+}
+
+#[test]
+fn learning_requires_two_explicit_undos_and_can_be_cleared() {
+    for (language, word, corrected, original) in [
+        (Language::English, "vaay", "vây", "vaay"),
+        (Language::Vietnamese, "his", "his", "hí"),
+    ] {
+        let mut session =
+            DesktopSession::new(Platform::Windows, Box::new(MemoryPreferences::default()));
+        let trial = |s: &mut DesktopSession, suffix: &str| {
+            type_trial(s, language, &format!("{word} {suffix}"))
+        };
+        for _ in 0..2 {
+            assert_eq!(trial(&mut session, "<<"), original);
+        }
+        session.preferences.set_int("LearnFromUndo", 1).unwrap();
+        session.apply_cached_settings(0.0);
+        session.focus_changed("browser", 0.0);
+        session.site_changed("one.example");
+        for _ in 0..2 {
+            assert_eq!(trial(&mut session, "<"), corrected);
+        }
+        for _ in 0..2 {
+            assert_eq!(trial(&mut session, ""), format!("{corrected} "));
+            assert_eq!(trial(&mut session, "<<"), original);
+        }
+        assert_eq!(trial(&mut session, ""), format!("{original} "));
+        session.site_changed("two.example");
+        assert_eq!(trial(&mut session, ""), format!("{corrected} "));
+        session.site_changed("one.example");
+        assert_eq!(trial(&mut session, ""), format!("{original} "));
+        session.focus_changed("other", 0.0);
+        session.site_changed("one.example");
+        assert_eq!(trial(&mut session, ""), format!("{corrected} "));
+        session.focus_changed("browser", 0.0);
+        session.site_changed("one.example");
+        for enabled in [0, 1] {
+            session
+                .preferences
+                .set_int("LearnFromUndo", enabled)
+                .unwrap();
+            session.apply_cached_settings(0.0);
+            assert_eq!(trial(&mut session, ""), format!("{corrected} "));
+        }
+    }
+}
+
 fn run(source: &str, platform: Platform) {
     for line in source
         .lines()

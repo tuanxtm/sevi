@@ -4,6 +4,7 @@ pub mod data;
 pub mod driver;
 pub mod engine;
 pub mod keys;
+mod learning;
 pub mod smart_switch;
 mod tables;
 pub mod touch;

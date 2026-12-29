@@ -35,7 +35,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     let mut times = Vec::with_capacity(keys.len() * 2);
     let mut groups: [Vec<f64>; 4] = Default::default();
-    let pair_guard = env::var_os("SIM_PAIR_GUARD").is_some();
+    let pair_guard = env::var("SIM_PAIR_GUARD").as_deref() != Ok("0");
     for round in 0..3 {
         let mut driver = Driver::default();
         driver.engine.set_lookback_pair_guard(pair_guard);

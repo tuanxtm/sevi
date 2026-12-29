@@ -46,7 +46,7 @@ impl Simulator {
         let mut driver = Driver::new(config);
         driver
             .engine
-            .set_lookback_pair_guard(std::env::var_os("SIM_PAIR_GUARD").is_some());
+            .set_lookback_pair_guard(std::env::var("SIM_PAIR_GUARD").as_deref() != Ok("0"));
         let integer = |name: &str, default| {
             std::env::var(name)
                 .ok()

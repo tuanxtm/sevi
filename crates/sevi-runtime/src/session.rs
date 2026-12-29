@@ -252,6 +252,7 @@ impl DesktopSession {
         }
         self.smart_enabled = self.preferences.int("UseSmartSwitchKey", 1) != 0;
         self.engine.config.auto_switch = !self.paused(now) && self.auto_for_app();
+        self.refresh_learning();
         // History was removed; legacy preferences must never restart recording.
         self.log.enabled = false;
         let hk = self.preferences.int("SwitchKeyStatus", 0) as u32;
@@ -286,6 +287,13 @@ impl DesktopSession {
         self.nav_offset = 0;
         self.engine.forget()
     }
+    fn refresh_learning(&mut self) {
+        self.engine.configure_learning(
+            self.preferences.int("LearnFromUndo", 0) != 0,
+            &self.front_app,
+            &self.site,
+        );
+    }
     pub fn reset_typing(&mut self) {
         self.reset_english(true);
         self.undo = None;
@@ -299,6 +307,7 @@ impl DesktopSession {
         // Recreate transient engine state, including navigation and pending conversions.
         // Desktop Windows uses the immutable built-in dictionaries and existing config.
         self.engine = Engine::new(self.engine.config.clone());
+        self.refresh_learning();
         self.reset_typing();
         self.nav = None;
         self.nav_offset = 0;
@@ -367,6 +376,7 @@ impl DesktopSession {
             self.front_app = app.into()
         }
         self.site.clear();
+        self.refresh_learning();
         self.undo = None;
         self.reset_english(true);
         self.log
@@ -398,6 +408,7 @@ impl DesktopSession {
             return EventResult::default();
         }
         self.site = host.into();
+        self.refresh_learning();
         self.log.site = self.site.clone();
         self.undo = None;
         self.reset_english(true);
@@ -615,6 +626,9 @@ impl DesktopSession {
         self.log
             .undo(undo.language, &mut *self.preferences, self.platform);
         if self.language() != undo.language {
+            if !self.log.secure && !self.excluded && !self.other_language {
+                self.engine.record_switch_undo(undo.language, &undo.keys);
+            }
             self.engine.config.language = undo.language;
             self.changed(true, &mut out)
         }

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.80 — 2026-12-29
+
+- Automatic language switching now checks neighboring words before changing
+  an earlier spelling. For example, switching to Vietnamese after `Pro Max`
+  keeps `Max` intact.
+- Sevi now recognizes English text such as `UI/UX`, `air-con`, `There's`,
+  `CAST(timestamp` and `100 rows` while typing in Vietnamese mode.
+- **Learn from undo this session** is off by default. Enable it in Settings
+  and press Backspace twice to undo an automatic switch. After two such
+  undos within 30 minutes, Sevi keeps that spelling in the same app and,
+  when available, the same site. Learned preferences stay in memory.
+  Turn the setting off or quit Sevi to clear them.
+
+Windows x64 downloads include the installer, standalone executable, portable
+ZIP, signed update feed, and SHA-256 checksums. This is Sevi build 37.
+
 ## 1.0.70 — 2026-12-29
 
 - In Vietnamese mode, consecutive words like `his his` can become `hí hí`

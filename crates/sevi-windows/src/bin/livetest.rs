@@ -196,12 +196,57 @@ mod native {
         }
         pump(0);
     }
+    // Time the final Space through the Windows input queue and control update.
+    // The normal key helper includes a fixed sleep, which would mask latency.
+    fn timed_space(
+        window: HWND,
+        edit: HWND,
+        expected: &str,
+    ) -> Result<Option<(bool, Duration)>, String> {
+        let before = ui::title(edit).replace('\r', "");
+        let rewrite = expected.strip_suffix(' ') != Some(before.as_str());
+        if unsafe { GetForegroundWindow() } != window || unsafe { GetFocus() } != edit {
+            return Err("test control lost focus before timing Space".into());
+        }
+        let inputs = [
+            input(VK_SPACE.0, 0, KEYBD_EVENT_FLAGS(0)),
+            input(VK_SPACE.0, 0, KEYEVENTF_KEYUP),
+        ];
+        let start = Instant::now();
+        send(&inputs)?;
+        while start.elapsed() < Duration::from_millis(200) {
+            pump(0);
+            if before != expected && ui::title(edit).replace('\r', "") == expected {
+                return Ok(Some((rewrite, start.elapsed())));
+            }
+            std::thread::yield_now();
+        }
+        Ok(None)
+    }
+
+    fn report_latency(label: &str, samples: &mut [Duration]) {
+        samples.sort_unstable();
+        let n = samples.len();
+        if n == 0 {
+            println!("{label} Space latency: no samples");
+            return;
+        }
+        let percentile = |p: usize| samples[(n * p).div_ceil(100) - 1].as_secs_f64() * 1000.0;
+        println!(
+            "{label} Space latency: n={n} p50={:.3} ms p95={:.3} ms",
+            percentile(50),
+            percentile(95)
+        );
+    }
+
     pub fn run() -> Result<u8, Box<dyn std::error::Error>> {
         let mut rich = false;
+        let mut latency = false;
         let mut sources = vec![];
         for arg in std::env::args().skip(1) {
             match arg.as_str() {
                 "--control=edit" => rich = false,
+                "--latency" => latency = true,
                 "--control=richedit" => rich = true,
                 flag if flag.starts_with("--") => {
                     return Err(format!("unknown option: {flag}").into());
@@ -285,6 +330,9 @@ mod native {
         println!("control: {}", if rich { "RichEdit" } else { "Edit" });
         pump(300);
         let (mut total, mut failures) = (0, 0);
+        let mut plain = Vec::new();
+        let mut rewrites = Vec::new();
+        let mut missed = 0;
         for source in sources {
             for line in source
                 .lines()
@@ -323,12 +371,28 @@ mod native {
                     );
                 }
                 pump(100);
-                type_keys(parts[2])?;
+                let sample = if latency && let Some(prefix) = parts[2].strip_suffix(' ') {
+                    type_keys(prefix)?;
+                    let measurement = timed_space(window, edit, parts[3])?;
+                    if measurement.is_none() {
+                        missed += 1;
+                    }
+                    measurement
+                } else {
+                    type_keys(parts[2])?;
+                    None
+                };
                 pump(200);
                 let got = ui::title(edit).replace('\r', "");
                 let ok = got == parts[3];
                 if !ok {
-                    failures += 1
+                    failures += 1;
+                } else if let Some((rewrite, elapsed)) = sample {
+                    if rewrite {
+                        rewrites.push(elapsed);
+                    } else {
+                        plain.push(elapsed);
+                    }
                 }
                 println!(
                     "{} {}: got {got:?}, expected {:?}",
@@ -340,6 +404,11 @@ mod native {
             }
         }
         println!("{}/{} passed", total - failures, total);
+        if latency {
+            report_latency("plain", &mut plain);
+            report_latency("rewrite", &mut rewrites);
+            println!("Space measurements without a new match within 200 ms: {missed}");
+        }
         unsafe {
             let _ = DestroyWindow(window);
         }

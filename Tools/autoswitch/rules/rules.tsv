@@ -242,3 +242,15 @@ D69	1	his his {}his 	hí hí hí 	1	← → back to the same spot: the word afte
 D69	1	his his {his 	hí hí his 	0	typed after moving away (← only): no repeat, "his" is English again
 D69	1	his his <,	hí hí,	1	Backspace over the space and a comma: the repeated word stays Vietnamese
 D69	1	his his <<<<<<his 	his 	0	Backspace through both words: a lone "his" is English again
+# Sevi-specific rules follow the historical Vikey decisions.
+SEVI.pair	1	thif queen config 	thì quên config 	0	Keep quên with thì when config switches to English
+SEVI.pair	0	Pro Max quas 	Pro Max quá 	1	Keep Max with Pro when quá switches to Vietnamese
+SEVI.context	1	UI/UX 	UI/UX 	0	Recognize the second acronym after a slash
+SEVI.context	1	UI/nhaf 	UI/nhà 	1	A slash can still precede Vietnamese
+SEVI.context	1	CAST(timestamp 	CAST(timestamp 	0	Uppercase SQL function with opening parenthesis
+SEVI.context	1	There's 	There's 	0	Contraction with an apostrophe
+SEVI.context	1	air-con 	air-con 	0	English compound with a hyphen
+SEVI.context	1	low-cost 	low-cost 	0	English compound with a hyphen
+SEVI.context	1	now-ron 	nơ-ron 	1	Retain Vietnamese hyphenation
+SEVI.context	1	100 rows 	100 rows 	0	Count before an English plural
+SEVI.context	1	rows 	rớ 	1	Retain the isolated Vietnamese spelling

@@ -1,14 +1,14 @@
 {
  "chat": {
-  "manual": 57,
+  "manual": 50,
   "wrong": 1
  },
  "chat_typos": {
-  "manual": 70,
+  "manual": 62,
   "wrong": 7
  },
  "synthetic": {
-  "manual": 110,
+  "manual": 100,
   "wrong": 9
  }
 }

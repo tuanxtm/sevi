@@ -117,7 +117,7 @@ k là ổn rồi, mình chuyển khoản cho mấy bạn được không?	k là 
 Được, mình cho số tài khoản sau	Được, mình cho số tài khoản sau
 Cái khách sạn đó có wifi tốt không? Mình cần làm việc	Cái khách sạn đó có wifi tốt không? Mình cần làm việc
 Có, họ có free wifi 24/7, download speed khá ngon	Có, họ có free wifi 24/7, download speed khá ngon
-Phòng có ải-con không? Mình không sống nổi không lạnh	Phòng có air-con không? Mình không sống nổi không lạnh
+Phòng có air-con không? Mình không sống nổi không lạnh	Phòng có air-con không? Mình không sống nổi không lạnh
 Có đầy đủ, còn có TV, tủ lạnh, nước nóng	Có đầy đủ, còn có TV, tủ lạnh, nước nóng
 Vậy thì booking xong rồi hay sao? Hay còn cần xác nhận gì	Vậy thì booking xong rồi hay sao? Hay còn cần xác nhận gì
 I already confirmed the booking, they sent me the confirmation email	I already confirmed the booking, they sent me the confirmation email
@@ -251,7 +251,7 @@ Tôi suggest tăng bid strategy cho high-intent keywords, mình test cái này x
 Cái banner này design lại đi, size không chuẩn với Facebook specs lắm đó	Cái banner này design lại đi, size không chuẩn với Facebook specs lắm đó
 Push notification open rate mình thấp quá, có lẽ message timing hoặc copy sai	Push notification open rate mình thấp quá, có lẽ message timing hoặc copy sai
 Nhóm data analytics sẽ output dashboard chỉ tiêu marketing tuần này khi nào	Nhóm data analytics sẽ output dashboard chỉ tiêu marketing tuần này khi nào
-Chúng mình có nên paused cái campaign lơ-performing này không để tiết kiệm budget	Chúng mình có nên paused cái campaign low-performing này không để tiết kiệm budget
+Chúng mình có nên paused cái campaign low-performing này không để tiết kiệm budget	Chúng mình có nên paused cái campaign low-performing này không để tiết kiệm budget
 Bốn content pieces nào sẽ publish tuần tới, em cần finalize video editing	Bốn content pieces nào sẽ publish tuần tới, em cần finalize video editing
 Bạn có sẵn template cho monthly performance report không, em cần ẤP	Bạn có sẵn template cho monthly performance report không, em cần ASAP
 Conversion funnel analysis đã done chưa, chúng ta cần optimize top-ò-funnel	Conversion funnel analysis đã done chưa, chúng ta cần optimize top-of-funnel
@@ -553,7 +553,7 @@ Chắc có trùng lắm, có thể filter active customers thooi	Chắc có trù
 Thế dashboard hiển thị đúng chưa?	Thế dashboard hiển thị đúng chưa?
 Còn một cái issue nữa là cái timestamp, nó store as string	Còn một cái issue nữa là cái timestamp, nó store as string
 Bạn cần convert sang datetime format trước khi join	Bạn cần convert sang datetime format trước khi join
-CÁT(timestamp column AS DATETIME) hoặc thử TO DATE() function	CAST(timestamp column AS DATETIME) hoặc thử TO DATE() function
+CAST(timestamp column AS DATETIME) hoặc thử TO DATE() function	CAST(timestamp column AS DATETIME) hoặc thử TO DATE() function
 Mình dùng database gì để biết dùng function nào hợp lý	Mình dùng database gì để biết dùng function nào hợp lý
 Bạn dùng PostgreSQL hay MySQL?	Bạn dùng PostgreSQL hay MySQL?
 Chúng tớ xài PostgreSQL ở production, MySQL ở dev	Chúng tớ xài PostgreSQL ở production, MySQL ở dev
@@ -572,7 +572,7 @@ có cái này là anh muốn trend 2024 hay vẫn giữ aesthetic cux	có cái n
 vâng, em đã push code lên repository rồi	vâng, em đã push code lên repository rồi
 mấy cái bug ở dashboard, em đang fix đó	mấy cái bug ở dashboard, em đang fix đó
 Let me know if there's anything else you need from my end	Let me know if there's anything else you need from my end
-cái UI/Ũ phần checkout, anh có muốn tối ưu hoá không	cái UI/UX phần checkout, anh có muốn tối ưu hoá không
+cái UI/UX phần checkout, anh có muốn tối ưu hoá không	cái UI/UX phần checkout, anh có muốn tối ưu hoá không
 em check file assets mà anh gửi, chất lượng tốt lắm	em check file assets mà anh gửi, chất lượng tốt lắm
 anh có approve được timeline không, em sợ deadline sát quá	anh có approve được timeline không, em sợ deadline sát quá
 được rồi, vậy em bắt đầu phase 2 từ thứ 2 tuần sau	được rồi, vậy em bắt đầu phase 2 từ thứ 2 tuần sau
@@ -669,7 +669,7 @@ Upgrade sẽ down thêm 5 phút nữa, ready chưa?	Upgrade sẽ down thêm 5 ph
 Oke, notify team rồi	Oke, notify team rồi
 Application logs toàn error 500, không rõ nguyên nhân	Application logs toàn error 500, không rõ nguyên nhân
 Stack trace đâu?	Stack trace đâu?
-Logger bị turn off mất, upgrade thì queen config laij	Logger bị turn off mất, upgrade thì quên config lại
+Logger bị turn off mất, upgrade thì quên config laij	Logger bị turn off mất, upgrade thì quên config lại
 Thế là có thể rollback ngay mà	Thế là có thể rollback ngay mà
 Deploy again with proper logging enabled	Deploy again with proper logging enabled
 Bác nào commit cái thay đổi logger đó?	Bác nào commit cái thay đổi logger đó?
@@ -1660,7 +1660,7 @@ Check the staging environment, payment integration might have some isues	Check t
 TestFlight version bây giờ support dark mode rồi nhé, mọi người test xem	TestFlight version bây giờ support dark mode rồi nhé, mọi người test xem
 Vừa nhận feedback từ QA, có 3 bugs cần fix trước khi submit	Vừa nhận feedback từ QA, có 3 bugs cần fix trước khi submit
 Em chưa update TestFlight app, cái build cũ đó không có fixes của hôm qua	Em chưa update TestFlight app, cái build cũ đó không có fixes của hôm qua
-Thể's an issue with the login flow on iOS 15, need to investigate	There's an issue with the login flow on iOS 15, need to investigate
+There's an issue with the login flow on iOS 15, need to investigate	There's an issue with the login flow on iOS 15, need to investigate
 Ai có thời gian kiểm tra lại API response không? Có lỗi dữ liệu gì đó	Ai có thời gian kiểm tra lại API response không? Có lỗi dữ liệu gì đó
 Mình vừa build lại version mới, lần này fix hết bugs từ trước	Mình vừa build lại version mới, lần này fix hết bugs từ trước
 Test payment gateway xong rồi, hoạt động bình thường, có thể submit App Store được	Test payment gateway xong rồi, hoạt động bình thường, có thể submit App Store được
@@ -1674,7 +1674,7 @@ Vừa fix xong cái bug ở analytics tracking, version mới sẽ lên TestFlig
 Mọi người tải build 1.2.4 từ TestFlight đi, em đã fix hết các vấn đề trước đó	Mọi người tải build 1.2.4 từ TestFlight đi, em đã fix hết các vấn đề trước đó
 QA team feedback là mọi thứ ổn rồi, có thể quyết định submit App Store ngày mai	QA team feedback là mọi thứ ổn rồi, có thể quyết định submit App Store ngày mai
 Ai update TestFlight app mới chưa? Version này chạy nhanh hơn hẳn	Ai update TestFlight app mới chưa? Version này chạy nhanh hơn hẳn
-Thể's a critical issue with image compression, we need to delay the submission	There's a critical issue with image compression, we need to delay the submission
+There's a critical issue with image compression, we need to delay the submission	There's a critical issue with image compression, we need to delay the submission
 Bản trước bị feedback từ Apple về privacy policy, em update xong rồi	Bản trước bị feedback từ Apple về privacy policy, em update xong rồi
 Just tested on different devices, looks good to me, ready for App Store submission	Just tested on different devices, looks good to me, ready for App Store submission
 Cái in-app purchase flow có vẻ bị lỗi, test thêm chút nữa xem sao	Cái in-app purchase flow có vẻ bị lỗi, test thêm chút nữa xem sao

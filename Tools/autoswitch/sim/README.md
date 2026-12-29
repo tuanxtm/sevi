@@ -45,8 +45,18 @@ public data only: accuracy and manual switches (chat, chat with typos, synthetic
 (realistic typing), auto-correct, speed, locked edge cases, and reported bugs fixed (`rules/reported.tsv`).
 CI prints it in the job summary of every push and PR, compared with the engine before the change.
 
-Set `SIM_PAIR_GUARD=1` when running `sim`, `rtsim`, or `bench` to try the
-word-pair experiment. It uses the existing pair counts to stop an automatic
-switch from rewriting an earlier word when its displayed spelling has stronger
-support from its neighbors. The app keeps the existing policy. The benchmark
+The engine uses neighboring word counts to protect the displayed spelling of
+an earlier word during a switch. Set `SIM_PAIR_GUARD=0` when running `sim`,
+`rtsim`, or `bench` to compare with this protection disabled. The benchmark
 reports separate distributions for letters, Space, punctuation, and Enter.
+
+The `bilingual` integration test combines 24 openings, 36 subjects and 8
+endings in `corpus/bilingual.txt`. It replays 6,912 messages from each
+starting language against the original text. These combinations share
+phrases and serve as a regression check alongside the chat and typo corpora.
+
+The desktop setting **Learn from undo this session** is off by default.
+Press Backspace twice after a single-word switch to undo it. Two such
+undos within 30 minutes protect that spelling for the same app, available
+site, input language and Telex style. Sevi keeps up to 64 keyed fingerprints
+and timestamps in memory. Turn the setting off or exit Sevi to clear them.

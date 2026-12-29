@@ -6,7 +6,7 @@ use std::{
     io::{self, BufRead, Write},
 };
 
-pub const VERSION: u32 = 3;
+pub const VERSION: u32 = 4;
 pub const MAX_MESSAGE: usize = 2 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -32,6 +32,7 @@ pub enum Setting {
     SwitchKeyStatus,
     AutoSwitchByTyping,
     PauseAutoAfterManual,
+    LearnFromUndo,
     UseSmartSwitchKey,
     SmartSwitchPerSite,
     TelexStyle,
@@ -45,10 +46,11 @@ pub enum Setting {
     AutoUpdate,
 }
 impl Setting {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::SwitchKeyStatus,
         Self::AutoSwitchByTyping,
         Self::PauseAutoAfterManual,
+        Self::LearnFromUndo,
         Self::UseSmartSwitchKey,
         Self::SmartSwitchPerSite,
         Self::TelexStyle,
@@ -66,6 +68,7 @@ impl Setting {
             Self::SwitchKeyStatus => "SwitchKeyStatus",
             Self::AutoSwitchByTyping => "AutoSwitchByTyping",
             Self::PauseAutoAfterManual => "PauseAutoAfterManual",
+            Self::LearnFromUndo => "LearnFromUndo",
             Self::UseSmartSwitchKey => "UseSmartSwitchKey",
             Self::SmartSwitchPerSite => "SmartSwitchPerSite",
             Self::TelexStyle => "TelexStyle",
@@ -83,7 +86,11 @@ impl Setting {
         match self {
             Self::SwitchKeyStatus => 0x7a000206,
             Self::SmartSwitchPerSite => i32::from(platform == Platform::Windows),
-            Self::TelexStyle | Self::EmojiPicker | Self::EmojiHotkey | Self::EmojiSkinTone => 0,
+            Self::LearnFromUndo
+            | Self::TelexStyle
+            | Self::EmojiPicker
+            | Self::EmojiHotkey
+            | Self::EmojiSkinTone => 0,
             _ => 1,
         }
     }
