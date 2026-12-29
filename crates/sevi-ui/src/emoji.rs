@@ -1,6 +1,6 @@
 use crate::{controls, native, theme::Palette};
 use egui::{RichText, TextureHandle};
-use sevi_runtime::emoji::{EmojiIndex, frequent};
+use sevi_runtime::emoji::{EmojiIndex, STARTER};
 use sevi_ui_protocol::{PickerInput, Setting, UiCommand, UiSnapshot};
 use std::collections::{BTreeMap, VecDeque};
 use unicode_segmentation::UnicodeSegmentation;
@@ -37,10 +37,7 @@ impl Picker {
     pub fn new(snapshot: &UiSnapshot) -> Self {
         let mut index = EmojiIndex::default();
         native::filter(&mut index);
-        let results = frequent(&snapshot.emoji_usage, 36)
-            .iter()
-            .filter_map(|e| index.all.iter().position(|r| r.text == *e))
-            .collect();
+        let results = Self::frequently_used(&index, snapshot);
         Self {
             index,
             query: String::new(),
@@ -77,11 +74,21 @@ impl Picker {
                 .map(|(i, _)| i)
                 .collect()
         } else {
-            frequent(&snapshot.emoji_usage, 36)
-                .iter()
-                .filter_map(|e| self.index.all.iter().position(|r| r.text == *e))
-                .collect()
+            Self::frequently_used(&self.index, snapshot)
         };
+    }
+    fn frequently_used(index: &EmojiIndex, snapshot: &UiSnapshot) -> Vec<usize> {
+        let lookup = |emoji: &str| index.all.iter().position(|r| r.text == emoji);
+        if snapshot.frequent_emoji.is_empty() {
+            STARTER.into_iter().filter_map(lookup).collect()
+        } else {
+            snapshot
+                .frequent_emoji
+                .iter()
+                .map(String::as_str)
+                .filter_map(lookup)
+                .collect()
+        }
     }
     pub fn input(&mut self, event: PickerInput, snapshot: &UiSnapshot) -> Option<UiCommand> {
         match event {

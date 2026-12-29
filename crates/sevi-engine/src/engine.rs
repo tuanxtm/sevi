@@ -89,7 +89,8 @@ pub struct Engine {
     after_digit: bool,
     apostrophe: bool,
     previous: Vec<PreviousWord>,
-    converted: Vec<u32>,
+    converted: Option<(Vec<u32>, Vec<u32>)>,
+    repeat_keys: Vec<u32>,
     double_keys: Vec<u32>,
     double_first: Option<usize>,
     double_both: bool,
@@ -183,7 +184,8 @@ impl Engine {
             after_digit: false,
             apostrophe: false,
             previous: vec![],
-            converted: vec![],
+            converted: None,
+            repeat_keys: vec![],
             double_keys: vec![],
             double_first: None,
             double_both: false,
@@ -223,9 +225,11 @@ impl Engine {
         self.space_count = 0;
         self.special.clear();
         self.typing.clear();
-        if !self.converted.is_empty() {
-            self.typing.push(std::mem::take(&mut self.converted));
+        self.repeat_keys.clear();
+        if let Some((word, keys)) = self.converted.take() {
+            self.typing.push(word);
             self.space_count = 1;
+            self.repeat_keys = keys;
         }
     }
     pub fn set_check_spelling(&mut self) {
@@ -1225,13 +1229,15 @@ fn raw_word(keys: &[u32]) -> Option<String> {
     }
     keys.iter().map(|k| letter(*k).map(char::from)).collect()
 }
-#[cfg(feature = "simulation")]
 fn shown_word(text: &[u32]) -> Option<String> {
     let surface: String = text
         .iter()
         .map(|&value| char::from_u32(rendered_char(value)))
         .collect::<Option<_>>()?;
     Some(surface.to_lowercase())
+}
+fn same_keys(a: &[u32], b: &[u32]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).all(|(a, b)| a & CHAR_MASK == b & CHAR_MASK)
 }
 fn few_capitals(keys: &[u32]) -> bool {
     let mut n = 0;
@@ -1457,6 +1463,17 @@ impl Engine {
                 .unwrap_or(0)
         }
     }
+    fn repeated_pair_favors_vietnamese(&self, raw: &str, result: &[u32]) -> bool {
+        if self.bigram_weight <= 0.0 {
+            return false;
+        }
+        let Some(vietnamese) = shown_word(result) else {
+            return false;
+        };
+        let vi = i64::from(self.pair_count(&format!("{vietnamese}\t{vietnamese}")));
+        let en = i64::from(self.pair_count(&format!("{raw}\t{raw}")));
+        vi > 0 && vi + en >= i64::from(self.bigram_min) && vi >= 10 * en
+    }
     #[cfg(feature = "simulation")]
     fn pair_guard_prefers_shown(
         &self,
@@ -1556,6 +1573,16 @@ impl Engine {
             || !self.word_start_ok
             || self.state_index < 2
             || self.state_index < self.index
+        {
+            return false;
+        }
+        // D69: keep the reading of the adjacent word when the same keys repeat.
+        let keys = &self.states[..self.state_index];
+        if same_keys(keys, &self.repeat_keys)
+            || self
+                .previous
+                .first()
+                .is_some_and(|p| p.vn != MISSING && same_keys(keys, &p.raw))
         {
             return false;
         }
@@ -1903,8 +1930,13 @@ impl Engine {
                 return false;
             }
         }
+        let repeated = vn != MISSING
+            && self.previous_restored
+            && previous.first().is_some_and(|p| same_keys(keys, p))
+            && self.repeated_pair_favors_vietnamese(&raw, &result);
         if vn == MISSING
-            || !(en == MISSING
+            || !(repeated
+                || en == MISSING
                 || cap >= AS_CAP_MARGIN
                 || (en < AS_EN_FLOOR && vn - en + pair >= AS_PREFER))
         {
@@ -1956,7 +1988,7 @@ impl Engine {
             } else if pen == MISSING
                 || pvn == MISSING
                 || if back == 0 && self.previous_restored {
-                    self.next_pair_vote(&p, &raw) < AS_NEXT_PAIR
+                    !repeated && self.next_pair_vote(&p, &raw) < AS_NEXT_PAIR
                 } else {
                     pvn < pen - AS_LOOKBACK_MARGIN
                         && !(back == 0 && self.next_pair_vote(&p, &raw) >= AS_NEXT_PAIR)
@@ -1998,7 +2030,7 @@ impl Engine {
         }
         out.extend_from_slice(&result);
         self.undo_data.extend_from_slice(keys);
-        self.converted = states;
+        self.converted = Some((states, keys.to_vec()));
         self.hook.code = HookCode::Restore;
         self.hook.backspaces = delete;
         self.hook.new_chars = out.len();
@@ -2114,6 +2146,7 @@ impl Engine {
                 self.nav = None;
                 self.nav = Some(Box::new(self.clone()));
                 self.previous.clear();
+                self.repeat_keys.clear();
                 self.typing.clear();
                 self.special.clear();
                 self.long_word.clear();
@@ -2151,6 +2184,7 @@ impl Engine {
                         self.typing = saved.typing;
                         self.hook = saved.hook;
                         self.previous = saved.previous;
+                        self.repeat_keys = saved.repeat_keys;
                     }
                 }
                 self.hook.code = HookCode::Nothing;
@@ -2214,6 +2248,7 @@ impl Engine {
                 self.config.spelling = self.use_spelling_before
             }
             self.previous.clear();
+            self.repeat_keys.clear();
             self.after_digit = is_number(key) && caps != 1;
             self.word_start_ok = event == Event::Mouse
                 || control
@@ -2241,6 +2276,7 @@ impl Engine {
             } else {
                 self.previous.clear()
             }
+            self.repeat_keys.clear();
             if self.space_count == 1 {
                 if !self.special.is_empty() {
                     self.save_special()
@@ -2252,6 +2288,9 @@ impl Engine {
             self.word_start_ok = true;
         } else if key == KEY_DELETE {
             self.previous.clear();
+            if !self.special.is_empty() || self.space_count == 0 {
+                self.repeat_keys.clear();
+            }
             self.hook.code = HookCode::Nothing;
             self.hook.ext_code = 2;
             if !self.special.is_empty() {

@@ -1,6 +1,6 @@
 use super::*;
 use glib::translate::IntoGlib;
-use sevi_runtime::emoji::{EmojiIndex, convert_telex, frequent, record_usage};
+use sevi_runtime::emoji::{EmojiIndex, EmojiUsage, convert_telex};
 use std::{cell::Cell, collections::BTreeMap, time::Duration};
 const COLS: usize = 9;
 const CELL: f64 = 44.0;
@@ -151,16 +151,6 @@ impl Picker {
         }
     }
 }
-fn usage(p: &Prefs) -> BTreeMap<String, f64> {
-    p.borrow()
-        .string("EmojiRecents")
-        .split('|')
-        .filter_map(|s| {
-            let (k, v) = s.rsplit_once('=')?;
-            Some((k.to_owned(), v.parse().ok()?))
-        })
-        .collect()
-}
 fn max_version() -> f64 {
     use std::ffi::{c_int, c_uint, c_void};
     #[link(name = "fontconfig")]
@@ -222,7 +212,8 @@ pub(super) fn build(app: &adw::Application, p: Prefs) {
         .iter()
         .map(|&i| (index.all[i].text.clone(), i))
         .collect();
-    let recents = frequent(&usage(&p), 27)
+    let recents = EmojiUsage::load(&*p.borrow())
+        .frequent(27)
         .iter()
         .filter_map(|s| by_char.get(s).copied())
         .collect();
@@ -405,14 +396,7 @@ pub(super) fn build(app: &adw::Application, p: Prefs) {
             let Some(e) = k.visible.get(k.selected).map(|&i| &k.index.all[i]) else {
                 return;
             };
-            let mut scores = usage(&p);
-            record_usage(&mut scores, &e.text);
-            let value = scores
-                .iter()
-                .map(|(s, n)| format!("{s}={n:.4}"))
-                .collect::<Vec<_>>()
-                .join("|");
-            let _ = p.borrow_mut().set("EmojiRecents", value.into());
+            let _ = EmojiUsage::record(&mut *p.borrow_mut(), &e.text);
             let _ = p
                 .borrow()
                 .send_command(&format!("emoji {}", e.with_skin(k.tone)));

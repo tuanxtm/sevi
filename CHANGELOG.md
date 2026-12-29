@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.70 — 2026-12-29
+
+- In Vietnamese mode, consecutive words like `his his` can become `hí hí`
+  when the Vietnamese reading is more common. A single `his` and phrases
+  such as `yes yes` still stay English.
+- Frequently Used emoji retain long-term favorites and carry over existing
+  rankings from earlier Sevi versions.
+- The macOS keyboard event tap retries every two seconds if it fails to
+  restart after an interruption.
+
+Windows x64 downloads include the installer, standalone executable, portable
+ZIP, signed update feed, and SHA-256 checksums. This is Sevi build 36.
+
 ## 1.0.60 — 2026-11-22
 
 - Enter and keypad Enter submit the text already on screen. Space and

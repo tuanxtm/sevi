@@ -1,5 +1,8 @@
 //! Shared UI-to-preferences translation; platform services remain in their hosts.
-use crate::prefs::Preferences;
+use crate::{
+    emoji::{EmojiUsage, FREQUENT_COUNT},
+    prefs::Preferences,
+};
 use sevi_ui_protocol::{Platform, Setting, UiSnapshot};
 use std::io;
 
@@ -21,21 +24,7 @@ pub fn snapshot(prefs: &dyn Preferences, platform: Platform) -> UiSnapshot {
     result.capabilities.per_app_auto = platform == Platform::MacOS;
     result.capabilities.login = platform != Platform::Linux;
     result.capabilities.permission = platform == Platform::MacOS;
-    result.emoji_usage = if platform == Platform::Windows {
-        prefs
-            .string("EmojiUsage")
-            .lines()
-            .filter_map(|line| {
-                let (key, value) = line.split_once('\t')?;
-                Some((key.to_owned(), value.parse().ok()?))
-            })
-            .collect()
-    } else {
-        prefs
-            .get("EmojiUsage")
-            .and_then(|v| serde_json::from_value(v).ok())
-            .unwrap_or_default()
-    };
+    result.frequent_emoji = EmojiUsage::load(prefs).frequent(FREQUENT_COUNT);
     result
 }
 pub fn set(prefs: &mut dyn Preferences, setting: Setting, value: i32) -> io::Result<()> {

@@ -135,6 +135,9 @@ pub fn undo() -> Result<(), Box<dyn Error>> {
         ("booj source vaay.\n", "bộ source vây.\n"),
         ("xin |hello|<s", "xin hells"),
         ("heelo!vieejt", "hêloviệt"),
+        ("his his ", "hí hí "),
+        ("his his his ", "hí hí hí "),
+        ("his his <,", "hí hí,"),
     ] {
         let mut driver = Driver::default();
         driver.reset_context();

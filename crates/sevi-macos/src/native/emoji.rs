@@ -14,10 +14,10 @@ use objc2_foundation::{
     MainThreadMarker, NSOperatingSystemVersion, NSPoint, NSRect, NSSize, NSString,
 };
 use sevi_runtime::{
-    emoji::{EmojiIndex, convert_telex, frequent, record_usage},
+    emoji::{EmojiIndex, EmojiUsage, convert_telex},
     prefs::Preferences,
 };
-use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
+use std::{cell::RefCell, rc::Rc};
 define_class!(
     #[unsafe(super=NSPanel)]
     #[thread_kind=MainThreadOnly]
@@ -170,12 +170,7 @@ impl Picker {
         };
         let emoji = &self.index.all[i];
         let text = emoji.with_skin(self.tone).to_owned();
-        let mut scores: BTreeMap<String, f64> = Defaults
-            .get("EmojiUsage")
-            .and_then(|v| serde_json::from_value(v).ok())
-            .unwrap_or_default();
-        record_usage(&mut scores, &emoji.text);
-        let _ = Defaults.set("EmojiUsage", serde_json::to_value(scores).unwrap());
+        let _ = EmojiUsage::record(&mut Defaults, &emoji.text);
         self.close();
         let when = dispatch2::DispatchTime::try_from(std::time::Duration::from_millis(30))
             .expect("bounded delay");
@@ -251,11 +246,7 @@ impl Picker {
             self.visible = self.index.search(&self.raw, 400, Some(&self.all));
             self.add_rows("", self.visible.len(), &mut y);
         } else {
-            let scores: BTreeMap<String, f64> = Defaults
-                .get("EmojiUsage")
-                .and_then(|v| serde_json::from_value(v).ok())
-                .unwrap_or_default();
-            for text in frequent(&scores, 27) {
+            for text in EmojiUsage::load(&Defaults).frequent(27) {
                 if let Some(&i) = self.all.iter().find(|&&i| self.index.all[i].text == text) {
                     self.visible.push(i);
                 }

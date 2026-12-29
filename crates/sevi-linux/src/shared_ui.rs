@@ -82,16 +82,7 @@ impl State {
                 if !text.contains(['\n', '\r', '\0']) && text.len() <= 256 =>
             {
                 self.prefs.send_command(&format!("emoji {text}"))?;
-                let mut usage = self
-                    .prefs
-                    .get("EmojiUsage")
-                    .and_then(|v| serde_json::from_value(v).ok())
-                    .unwrap_or_default();
-                sevi_runtime::emoji::record_usage(&mut usage, &base);
-                self.prefs.set(
-                    "EmojiUsage",
-                    serde_json::to_value(usage).map_err(std::io::Error::other)?,
-                )?;
+                sevi_runtime::emoji::EmojiUsage::record(&mut self.prefs, &base)?;
             }
             UiCommand::Quit => self.client.close(),
             _ => (),

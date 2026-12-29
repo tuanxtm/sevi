@@ -6,7 +6,7 @@ use std::{
     io::{self, BufRead, Write},
 };
 
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 pub const MAX_MESSAGE: usize = 2 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -126,7 +126,7 @@ pub struct UiSnapshot {
     pub current_app: String,
     pub app_auto: bool,
     pub apps: Vec<AppEntry>,
-    pub emoji_usage: BTreeMap<String, f64>,
+    pub frequent_emoji: Vec<String>,
     pub status: String,
 }
 impl Default for UiSnapshot {
@@ -143,7 +143,7 @@ impl Default for UiSnapshot {
             current_app: String::new(),
             app_auto: true,
             apps: vec![],
-            emoji_usage: BTreeMap::new(),
+            frequent_emoji: Vec::new(),
             status: String::new(),
         }
     }

@@ -3,7 +3,7 @@
 - Repository: https://github.com/tonyminibot/Vikey.git (`origin`).
 - Rust branch: `rust-port`; initial saved port: `950c93e`.
 - Original migration baseline: `490820bc70c48c38b864cb1b63f6de61f9a44ab3`.
-- Last upstream review: **`5f2bfb0257146eb86301f1b86e5c2fb313b1dcd8`** (43 commits since `79e0c50`). The two selected desktop fixes are recorded below.
+- Last upstream review: **`9849c7aeae999485b0590a21eef58d35624a9bc5`** (211 commits since `5f2bfb0`).
 - Scope: Windows, Linux, macOS and shared desktop typing/tool behavior. **iOS and Android are excluded.**
 
 This is a behavioral port of selected fixes, not a merge of the original hosts into the Rust implementation. Upstream release numbers do not identify a Sevi release. Sevi 1.0.40/build 33 packages these approved ports; the integration artifacts below were produced with the preceding 1.0.30/build 32 test build.
@@ -231,6 +231,28 @@ The macOS stapling retry (`e1ea59e`) remains deferred until macOS release
 work. Mobile suggestions, tap areas, memory fixes, and model loads are
 outside the desktop port. The unmerged word-pair scoring experiment was
 reviewed separately and remains deferred.
+
+## Port — 2026-12-29
+
+Reviewed `5f2bfb0..9849c7a` against Sevi 1.0.60 on `rust-port`.
+
+| Vikey change | Sevi decision |
+| --- | --- |
+| #146, D69 | Port repeated-word detection using the existing bigram table. Include all twelve rules, R22, three driver cases and three shared desktop fixtures. |
+| #144, D68, and the desktop emoji changes in #164 and #165 | Share a history-based ranking across all three desktop hosts. Read Sevi’s old score formats, preserve their order on upgrade, and save new picks in the shared history format. |
+| #171, macOS event tap | Port the watchdog retry after a dead keyboard tap fails to restart. Defer the separate listen-only mouse tap pending native event-order testing. |
+| #154, key recording defaults | Already covered by Sevi’s removal of Typing History. |
+| `b82100d`, capitalization during suggestion scoring | Already covered by the Rust engine’s independent scratch state for scoring and replay. |
+| #164 and #165, remaining desktop parity | Keep Sevi’s shared settings UI. Per-app exclusions and overrides for Windows and Linux need a separate integration with reliable app identification, including Linux’s existing X11 and Wayland limits. |
+| #130, #156, #158, #159, #194 | Defer macOS keyboard-source preferences, Spotlight replacements and launcher-panel focus tracking pending native testing. |
+| #155, Cinnamon setup | Upstream changes the native IBus onboarding flow. Sevi’s shared help has no live IBus setup check. |
+| Mobile keyboards, dictation, voice backend, website, signing and release changes | Outside this desktop behavior update. |
+
+`cargo xtask check` passed 241 default Telex rules, 28 Simple Telex rules and
+22 reported regressions. Corpus snapshots and typing metrics matched the
+existing baselines. Linux compiled with all features, and Windows x64 and
+Apple Silicon passed cross-checks. Live event-tap recovery and picker behavior
+on Windows and macOS still require native verification.
 
 ## Next review
 

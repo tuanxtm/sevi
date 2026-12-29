@@ -438,12 +438,7 @@ impl App {
                             host::with(|h| h.insert_text(&text));
                         }
                     });
-                    let mut usage: BTreeMap<String, f64> = Defaults
-                        .get("EmojiUsage")
-                        .and_then(|v| serde_json::from_value(v).ok())
-                        .unwrap_or_default();
-                    sevi_runtime::emoji::record_usage(&mut usage, &base);
-                    Defaults.set("EmojiUsage", json!(usage))?;
+                    sevi_runtime::emoji::EmojiUsage::record(&mut Defaults, &base)?;
                 }
             }
             UiCommand::Quit => unsafe {

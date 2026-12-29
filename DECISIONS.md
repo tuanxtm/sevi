@@ -8,6 +8,22 @@ Each entry records what was asked, what was decided, and its status. Newest firs
 
 Status values: **Shipped** (in a build Tony has), **Agreed** (decided, not built yet), **Rejected**.
 
+## 69. Repeated Vietnamese words retain their accents
+
+When an automatic switch just turned `his` into English, a second `his`
+can change both words to `hí hí`. This requires enough word-pair data and
+a Vietnamese repetition at least ten times as frequent as the English one.
+Repeated English words such as `yes yes` retain their English reading.
+Moving the cursor away or deleting into a word clears the repetition context.
+A cursor round trip or deleting just the space preserves it. See Vikey #146.
+
+## 68. Frequently Used emoji retain long-term favorites
+
+Picks have weight `1 / (1 + 0.1 × age)`, where age is measured in picks.
+The picker reorders the selected emoji by its updated score. Once the history
+exceeds 1,000 picks, only the latest 500 are kept. Sevi seeds the history
+from the previous scores and keeps their order until the next pick. See Vikey #144.
+
 ## 62. Enter submits the text on screen
 
 Enter and keypad Enter end the current word without converting it, restoring

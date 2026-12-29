@@ -1,5 +1,10 @@
+use crate::prefs::Preferences;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    io,
+};
 use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 #[derive(Clone, Debug)]
 struct Term {
@@ -333,33 +338,128 @@ pub const STARTER: [&str; 30] = [
     "😂", "❤️", "🥰", "😍", "😭", "👍", "🙏", "😊", "🔥", "😘", "🤣", "🥺", "😅", "🎉", "💕", "😁",
     "🙂", "😉", "🤔", "👏", "😎", "💪", "✨", "😢", "🙌", "💯", "😆", "🤗", "😴", "👌",
 ];
-pub fn record_usage(scores: &mut BTreeMap<String, f64>, emoji: &str) {
-    for score in scores.values_mut() {
-        *score *= 0.97
-    }
-    *scores.entry(emoji.into()).or_default() += 1.0;
-    if scores.len() > 80 {
-        let mut list: Vec<_> = scores.iter().map(|(k, v)| (k.clone(), *v)).collect();
-        list.sort_by(|a, b| a.1.total_cmp(&b.1));
-        for (k, _) in list.into_iter().take(scores.len() - 80) {
-            scores.remove(&k);
+const USAGE_HISTORY: &str = "EmojiUsageHistory";
+pub const FREQUENT_COUNT: usize = 30;
+
+#[derive(Default, Serialize, Deserialize)]
+pub struct EmojiUsage {
+    next: usize,
+    picks: BTreeMap<String, Vec<usize>>,
+    ranked: Vec<String>,
+}
+impl EmojiUsage {
+    pub fn load(prefs: &dyn Preferences) -> Self {
+        if let Ok(usage) = serde_json::from_str::<Self>(&prefs.string(USAGE_HISTORY))
+            && usage.next <= 1000
+        {
+            return usage;
         }
+        let scores = match prefs.get("EmojiUsage") {
+            Some(Value::String(raw)) => legacy_scores(raw.lines(), '\t'),
+            Some(value) => serde_json::from_value(value).unwrap_or_default(),
+            None => legacy_scores(prefs.string("EmojiRecents").split('|'), '='),
+        };
+        Self::from_legacy(scores)
+    }
+
+    fn from_legacy(scores: BTreeMap<String, f64>) -> Self {
+        let mut scores: Vec<_> = scores
+            .into_iter()
+            .filter(|(_, n)| n.is_finite() && *n > 0.0)
+            .collect();
+        scores.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+        let mut usage = Self::default();
+        for (emoji, score) in scores.iter().rev() {
+            for _ in 0..score.round().clamp(1.0, 20.0) as usize {
+                usage.pick(emoji);
+            }
+        }
+        // Rounded historical scores seed the weights. Preserve the exact old order on upgrade.
+        usage.ranked = scores.into_iter().map(|(emoji, _)| emoji).collect();
+        usage
+    }
+
+    fn score(&self, emoji: &str) -> f64 {
+        self.picks
+            .get(emoji)
+            .into_iter()
+            .flatten()
+            .filter_map(|&pick| self.next.checked_sub(pick).filter(|&age| age > 0))
+            .map(|age| 1.0 / (1.0 + 0.1 * age as f64))
+            .sum()
+    }
+
+    fn pick(&mut self, emoji: &str) {
+        self.picks.entry(emoji.into()).or_default().push(self.next);
+        self.next += 1;
+        let score = self.score(emoji);
+        if let Some(at) = self.ranked.iter().position(|item| item == emoji) {
+            self.ranked.remove(at);
+        } else if self.ranked.len() >= FREQUENT_COUNT
+            && self
+                .ranked
+                .last()
+                .is_some_and(|last| self.score(last) < score)
+        {
+            self.ranked.pop();
+        }
+        let at = self
+            .ranked
+            .iter()
+            .position(|item| self.score(item) < score)
+            .unwrap_or(self.ranked.len());
+        self.ranked.insert(at, emoji.into());
+        if self.next > 1000 {
+            let first = self.next - 500;
+            self.picks.retain(|_, picks| {
+                picks.retain_mut(|pick| {
+                    if let Some(age) = pick.checked_sub(first) {
+                        *pick = age;
+                        true
+                    } else {
+                        false
+                    }
+                });
+                !picks.is_empty()
+            });
+            self.next -= first;
+        }
+    }
+
+    pub fn record(prefs: &mut dyn Preferences, emoji: &str) -> io::Result<()> {
+        if emoji.is_empty() || emoji.len() > 256 || emoji.contains(['\0', '\n', '\r']) {
+            return Ok(());
+        }
+        let mut usage = Self::load(prefs);
+        usage.pick(emoji);
+        prefs.set(USAGE_HISTORY, serde_json::to_string(&usage)?.into())
+    }
+
+    pub fn frequent(&self, count: usize) -> Vec<String> {
+        self.ranked
+            .iter()
+            .map(String::as_str)
+            .chain(
+                STARTER
+                    .into_iter()
+                    .filter(|starter| !self.ranked.iter().any(|item| item == starter)),
+            )
+            .take(count)
+            .map(str::to_owned)
+            .collect()
     }
 }
-pub fn frequent(scores: &BTreeMap<String, f64>, count: usize) -> Vec<String> {
-    let mut list: Vec<_> = scores.iter().collect();
-    list.sort_by(|a, b| b.1.total_cmp(a.1).then(a.0.cmp(b.0)));
-    let mut out: Vec<String> = list.into_iter().map(|(k, _)| k.clone()).collect();
-    for e in STARTER {
-        if out.len() >= count {
-            break;
-        }
-        if !out.iter().any(|s| s == e) {
-            out.push(e.into())
-        }
-    }
-    out.truncate(count);
-    out
+
+fn legacy_scores<'a>(
+    entries: impl Iterator<Item = &'a str>,
+    separator: char,
+) -> BTreeMap<String, f64> {
+    entries
+        .filter_map(|entry| {
+            let (emoji, score) = entry.rsplit_once(separator)?;
+            Some((emoji.to_owned(), score.parse().ok()?))
+        })
+        .collect()
 }
 #[cfg(test)]
 mod tests {
@@ -379,10 +479,40 @@ mod tests {
         assert_eq!(convert_telex("dduwowngf nguwaj"), "đường ngựa");
     }
     #[test]
-    fn frequently_used_decay() {
-        let mut scores = BTreeMap::new();
-        record_usage(&mut scores, "🐴");
-        record_usage(&mut scores, "🐱");
-        assert_eq!(frequent(&scores, 2), ["🐱", "🐴"]);
+    fn frequently_used_history_and_migration() {
+        use crate::prefs::MemoryPreferences;
+        for (key, value) in [
+            (
+                "EmojiUsage",
+                serde_json::json!({"💖": 9.4, "😂": 3.1, "🐎": 0.6}),
+            ),
+            ("EmojiUsage", Value::from("💖\t9.4\n😂\t3.1\n🐎\t0.6\n")),
+            ("EmojiRecents", Value::from("💖=9.4|😂=3.1|🐎=0.6")),
+        ] {
+            let mut prefs = MemoryPreferences::default();
+            prefs.set(key, value.clone()).unwrap();
+            assert_eq!(EmojiUsage::load(&prefs).frequent(3), ["💖", "😂", "🐎"]);
+            EmojiUsage::record(&mut prefs, "🍜").unwrap();
+            assert_eq!(
+                EmojiUsage::load(&prefs).frequent(4),
+                ["💖", "😂", "🍜", "🐎"]
+            );
+            assert_eq!(prefs.get(key), Some(value));
+        }
+
+        let mut usage = EmojiUsage::default();
+        for emoji in std::iter::repeat_n("💖", 30)
+            .chain(std::iter::repeat_n("😂", 60))
+            .chain(std::iter::repeat_n("🐎", 4))
+        {
+            usage.pick(emoji);
+        }
+        assert_eq!(usage.frequent(3), ["😂", "💖", "🐎"]);
+        for _ in 94..1001 {
+            usage.pick("😂");
+        }
+        assert_eq!(usage.next, 500);
+        assert_eq!(usage.picks["😂"].len(), 500);
+        assert!(!usage.picks.contains_key("💖"));
     }
 }

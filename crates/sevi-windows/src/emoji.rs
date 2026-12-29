@@ -1,7 +1,7 @@
 //! Native non-activating Windows emoji panel, with the existing nine-column grid.
 use crate::{host, prefs::RegistryPreferences, ui, wide};
 use sevi_runtime::{
-    emoji::{EmojiIndex, convert_telex, frequent, record_usage},
+    emoji::{EmojiIndex, EmojiUsage, convert_telex},
     prefs::Preferences,
 };
 use std::{
@@ -449,24 +449,8 @@ fn state<T: Default>(f: impl FnOnce(&mut Picker) -> T) -> T {
             .unwrap_or_default()
     })
 }
-fn usage() -> BTreeMap<String, f64> {
-    RegistryPreferences
-        .string("EmojiUsage")
-        .lines()
-        .filter_map(|line| {
-            let (k, v) = line.split_once('\t')?;
-            Some((k.to_owned(), v.parse().ok()?))
-        })
-        .collect()
-}
 fn record(text: &str) {
-    let mut map = usage();
-    record_usage(&mut map, text);
-    let value = map
-        .iter()
-        .map(|(text, n)| format!("{text}\t{n:.4}\n"))
-        .collect::<String>();
-    let _ = RegistryPreferences.set("EmojiUsage", value.into());
+    let _ = EmojiUsage::record(&mut RegistryPreferences, text);
 }
 fn viewport() -> f32 {
     HEIGHT - SEARCH - 1.0 - FOOTER - 1.0 - 2.0 * PAD
@@ -1130,7 +1114,8 @@ pub fn toggle() {
             .iter()
             .map(|&i| (s.catalog.index.all[i].text.as_str(), i))
             .collect();
-        s.recents = frequent(&usage(), 27)
+        s.recents = EmojiUsage::load(&RegistryPreferences)
+            .frequent(27)
             .iter()
             .filter_map(|text| by_char.get(text.as_str()).copied())
             .collect();

@@ -1,10 +1,5 @@
 //! The Win32 host owns settings and text insertion; egui runs in a private child.
-use crate::{
-    host,
-    prefs::{self, RegistryPreferences},
-    wide,
-};
-use sevi_runtime::prefs::Preferences;
+use crate::{host, prefs, wide};
 use sevi_ui_protocol::{host::UiHost, *};
 use std::{cell::RefCell, process::Command};
 use windows::{
@@ -155,15 +150,11 @@ impl Bridge {
                     && !text.contains(['\0', '\n', '\r'])
                 {
                     host::insert_text(&text);
-                    let mut scores = usage();
-                    sevi_runtime::emoji::record_usage(&mut scores, &base);
-                    let value = scores
-                        .iter()
-                        .map(|(e, n)| format!("{e}\t{n:.4}\n"))
-                        .collect::<String>();
-                    host::session(|s| {
-                        let _ = s.preferences.set("EmojiUsage", value.into());
-                    });
+                    if let Some(error) = host::session(|s| {
+                        sevi_runtime::emoji::EmojiUsage::record(&mut *s.preferences, &base).err()
+                    }) {
+                        return Err(error);
+                    }
                 }
             }
             UiCommand::Quit => unsafe {
@@ -193,14 +184,4 @@ impl Bridge {
             host::set_picker(HWND::default());
         }
     }
-}
-fn usage() -> std::collections::BTreeMap<String, f64> {
-    RegistryPreferences
-        .string("EmojiUsage")
-        .lines()
-        .filter_map(|l| {
-            let (k, v) = l.split_once('\t')?;
-            Some((k.to_owned(), v.parse().ok()?))
-        })
-        .collect()
 }

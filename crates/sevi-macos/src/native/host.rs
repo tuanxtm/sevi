@@ -12,7 +12,12 @@ use objc2::{
 use objc2_foundation::NSString;
 use sevi_engine::{Language, keys::*};
 use sevi_runtime::{DesktopSession, Effect, EventResult, Modifiers, Platform};
-use std::{cell::RefCell, ptr, sync::mpsc, time::Instant};
+use std::{
+    cell::RefCell,
+    ptr,
+    sync::mpsc,
+    time::{Duration, Instant},
+};
 thread_local! { static HOST: RefCell<Option<Host>> = const { RefCell::new(None) }; }
 thread_local! { static SOUNDS:RefCell<[Option<Retained<AnyObject>>;2]>=const{RefCell::new([None,None])}; }
 pub fn with<R>(f: impl FnOnce(&mut Host) -> R) -> Option<R> {
@@ -22,6 +27,7 @@ pub struct Host {
     pub session: DesktopSession,
     tap: CF,
     run_source: CF,
+    restart_at: Option<Instant>,
     source: CF,
     proxy: CF,
     clock: Instant,
@@ -42,6 +48,7 @@ pub fn initialize() {
         session: DesktopSession::new(Platform::Mac, Box::new(Defaults)),
         tap: ptr::null_mut(),
         run_source: ptr::null_mut(),
+        restart_at: None,
         source: unsafe { CGEventSourceCreate(-1) },
         proxy: ptr::null_mut(),
         clock,
@@ -160,10 +167,12 @@ impl Host {
             CFRunLoopAddSource(CFRunLoopGetMain(), self.run_source, kCFRunLoopCommonModes);
             CGEventTapEnable(self.tap, true);
         }
+        self.restart_at = None;
         self.session.reset_typing();
         true
     }
     pub fn stop(&mut self) {
+        self.restart_at = None;
         unsafe {
             if !self.run_source.is_null() {
                 CFRunLoopRemoveSource(CFRunLoopGetMain(), self.run_source, kCFRunLoopCommonModes);
@@ -354,12 +363,14 @@ impl Host {
             unsafe {
                 if !CFMachPortIsValid(self.tap) {
                     self.stop();
-                    self.start();
-                    self.session.reset_typing();
+                    self.restart_at = Some(Instant::now());
                 } else if !CGEventTapIsEnabled(self.tap) {
                     self.reenable();
                 }
             }
+        }
+        if self.restart_at.is_some_and(|at| Instant::now() >= at) && !self.start() {
+            self.restart_at = Some(Instant::now() + Duration::from_secs(2));
         }
         if self.last_layout.elapsed().as_secs_f64() >= 1.0 {
             self.update_layout();

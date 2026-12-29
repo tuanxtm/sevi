@@ -33,3 +33,6 @@ restore_then_home_moves	vi	testflight{home}a	atestflight
 capslock_comma_after_acronym	vi	NAS{caps},{caps}	NAS,
 capslock_period_en_D41	en	THOONG{caps}.{caps}	THÔNG.
 capslock_undo_at_space	vi	more{caps} {caps}\b\b	moẻ
+twice_vi_D69	vi	his his 	hí hí 
+twice_sentence_D69	vi	em his his nhes 	em hí hí nhé 
+twice_english_D69	vi	yes yes 	yes yes 
