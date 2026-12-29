@@ -38,13 +38,16 @@ impl Learning {
         if self.rejections.len() < 2 {
             return false;
         }
-        let id = self.fingerprint(language, style, keys);
+        self.confirmed(self.fingerprint(language, style, keys), Instant::now)
+    }
+
+    fn confirmed(&self, id: u64, now: impl FnOnce() -> Instant) -> bool {
         self.rejections
             .iter()
             .rev()
             .filter(|(k, _)| *k == id)
             .nth(1)
-            .is_some_and(|(_, time)| time.elapsed() < WINDOW)
+            .is_some_and(|(_, time)| now().duration_since(*time) < WINDOW)
     }
 }
 
@@ -68,8 +71,12 @@ mod tests {
         memory.set_context("browser", "");
         assert!(!memory.prefers_original(lang, style, keys));
         memory.set_context("editor", "");
-        memory.rejections[0].1 -= WINDOW;
-        assert!(!memory.prefers_original(lang, style, keys));
+        // Freshly booted systems may have less than a window of clock history.
+        let id = memory.fingerprint(lang, style, keys);
+        let expiry = memory.rejections[0].1 + WINDOW;
+        memory.rejections[1].1 = expiry - Duration::from_secs(60);
+        assert!(memory.confirmed(id, || expiry - Duration::from_secs(1)));
+        assert!(!memory.confirmed(id, || expiry));
         for i in 0..CAPACITY {
             memory.reject(lang, style, &[i as u32]);
         }
